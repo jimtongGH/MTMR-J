@@ -2,14 +2,20 @@
 import AppKit
 
 extension JPlugins {
-    typealias Factory = (_ identifier: NSTouchBarItem.Identifier, _ config: JConfig) -> NSTouchBarItem
+    typealias Factory = @MainActor (_ identifier: NSTouchBarItem.Identifier, _ config: JConfig) -> NSTouchBarItem
 
     /// type name in the preset → item factory
-    static let widgets: [String: Factory] = [:]
+    @MainActor static let widgets: [String: Factory] = [
+        "j.clock":   { JClockItem(identifier: $0, config: $1) },
+        "j.battery": { JBatteryItem(identifier: $0, config: $1) },
+    ]
 
     /// Unknown "j.*" types show a visible placeholder instead of breaking the bar.
+    /// MTMR builds items on the main thread (not marked as such), so this asserts it.
     static func makeItem(type: String, identifier: NSTouchBarItem.Identifier, config: JConfig) -> NSTouchBarItem {
-        if let make = widgets[type] { return make(identifier, config) }
+        if let make = MainActor.assumeIsolated({ widgets[type] }) {
+            return MainActor.assumeIsolated { make(identifier, config) }
+        }
         Log.named("plugins")("unknown widget type \(type)")
         return CustomButtonTouchBarItem(identifier: identifier, title: "?\(type.dropFirst(prefix.count))")
     }
