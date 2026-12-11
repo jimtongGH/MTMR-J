@@ -27,11 +27,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         L10n.configure()
-        // Configure Sparkle
-        updaterController.updater.automaticallyDownloadsUpdates = false
-        updaterController.updater.automaticallyChecksForUpdates = true
-        updaterController.startUpdater()
-        updaterController.updater.checkForUpdatesInBackground()
+        // MTMR-J: Sparkle is not started. Its feed is the official MTMR, and an update would replace this
+        // fork with the official build. The fork follows upstream through git instead (see PATCHES.md).
 
         AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true] as NSDictionary)
         DoNotDisturb.startObserving()
@@ -219,7 +216,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: NSLocalizedString("Customize Touch Bar…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openCustomizer(_:)), keyEquivalent: ",")
         menu.addItem(withTitle: NSLocalizedString("Edit Preset File…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreferences(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Open preset", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreset(_:)), keyEquivalent: "O")
-        menu.addItem(withTitle: NSLocalizedString("Check for Updates...", bundle: L10n.bundle, comment: "Status menu"), action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updaterController
+        // MTMR-J: the update item stays (its title is localized) but is hidden, because Sparkle is off (see PATCHES.md)
+        let updatesItem = menu.addItem(withTitle: NSLocalizedString("Check for Updates...", bundle: L10n.bundle, comment: "Status menu"), action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        updatesItem.target = updaterController
+        updatesItem.isHidden = true
 
         menu.addItem(NSMenuItem.separator())
         menu.addItem(settingSeparator)

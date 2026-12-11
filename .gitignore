@@ -71,3 +71,6 @@ fastlane/screenshots
 fastlane/test_output
 
 .vscode
+
+# MTMR-J local build settings
+.j-local
