@@ -11,9 +11,17 @@ enum JText {
     }()
 
     /// Plain text; `monospaced` keeps digits a fixed width so a ticking value doesn't shift the bar.
-    static func plain(_ s: String, color: NSColor = .white, monospaced: Bool = false) -> NSAttributedString {
-        NSAttributedString(string: s, attributes: [.foregroundColor: color, .font: monospaced ? digits : font,
-                                                   .baselineOffset: 1, .paragraphStyle: paragraph])
+    /// `fixedWidth` pads the glyphs to that many points (for symbols that swap, like ⏸ / ▶).
+    static func plain(_ s: String, color: NSColor = .white, monospaced: Bool = false,
+                      fixedWidth: CGFloat? = nil) -> NSAttributedString {
+        let attrs: [NSAttributedString.Key: Any] = [.foregroundColor: color, .font: monospaced ? digits : font,
+                                                    .baselineOffset: 1, .paragraphStyle: paragraph]
+        let out = NSMutableAttributedString(string: s, attributes: attrs)
+        if let fixedWidth, !s.isEmpty {
+            let extra = fixedWidth - out.size().width
+            if extra > 0 { out.addAttribute(.kern, value: extra, range: NSRange(location: out.length - 1, length: 1)) }
+        }
+        return out
     }
 
     /// Text that may carry ANSI colors (e.g. Smart Battery's output), drawn with MTMR's own parser.

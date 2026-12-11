@@ -9,6 +9,8 @@ extension JPlugins {
         "j.clock":   { JClockItem(identifier: $0, config: $1) },
         "j.battery": { JBatteryItem(identifier: $0, config: $1) },
         "j.countdown": { JCountdownItem(identifier: $0, config: $1) },
+        "j.media.play": { id, _ in JMediaItem(identifier: id, part: .play) },
+        "j.media.title": { id, _ in JMediaItem(identifier: id, part: .title) },
     ]
 
     /// Unknown "j.*" types show a visible placeholder instead of breaking the bar.
