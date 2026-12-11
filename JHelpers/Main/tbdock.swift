@@ -44,7 +44,7 @@ case "_calicon":   // 测试：tbdock _calicon 2026-12-08 out.png  按指定日�
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: CommandLine.arguments[3]))
     }
 case "pin" where CommandLine.arguments.count > 2:
-    Pins.longPress(CommandLine.arguments[2])
+    Pins.toggle(CommandLine.arguments[2])
 case "scores":
     let t = now(), h = hourNow()
     for a in runningApps() {

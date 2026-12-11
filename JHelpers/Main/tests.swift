@@ -119,7 +119,7 @@ eq(batteryTitle(raw: "", showTime: true), "", "空")
 // MARK: 时间
 let d = Date(timeIntervalSince1970: 1_796_000_000)   // 2026-11-30 00:53:20 UTC
 eq(clockTitle(d, showDate: false, zone: TimeZone(identifier: "UTC")!), "00:53", "时间")
-eq(clockTitle(d, showDate: true, zone: TimeZone(identifier: "UTC")!), "Nov 30, 2026", "英文缩写日期")
+eq(clockTitle(d, showDate: true, zone: TimeZone(identifier: "UTC")!), "Mon, Nov 30, 2026", "英文缩写星期 + 日期")
 
 // MARK: Dock 排序（防抖）
 let sc: [String: Double] = ["a": 1, "b": 1.1, "c": 3, "new": 2, "zero": 0]

@@ -20,12 +20,32 @@ import AppKit
     private var origin: CGFloat = 0
     private var idle: Timer?
     private var closing = false
+    private var sources: [String: Weak] = [:]
+    private struct Weak { weak var view: NSView? }
+
+    private override init() {
+        super.init()
+        // `tbcore open <name>`: open from the widget that offers that page, if it is on the bar
+        Signal.observe(Signal.openPage) { [weak self] n in
+            MainActor.assumeIsolated { if let name = n.object as? String { self?.open(name) } }
+        }
+    }
+
+    /// A widget offering page `name` (where it unfolds from when opened by name).
+    func offer(_ name: String, from view: NSView) { sources[name] = Weak(view: view) }
+
+    /// Open a page by name (JPages); from `source`, else from the widget that offers it, else the bar's middle.
+    func open(_ name: String, from source: NSView? = nil) {
+        guard let make = JPages.all[name] else { Log.named("pages")("no page named \(name)"); return }
+        guard let page = make() else { return }
+        open(page, from: source ?? sources[name]?.view)
+    }
 
     /// Open `page`, unfolding from `source` (the widget that was touched).
-    func open(_ page: JPage, from source: NSView) {
+    func open(_ page: JPage, from source: NSView?) {
         guard let bar = TouchBarController.shared.touchBar else { return }
         idle?.invalidate()
-        origin = source.convert(NSPoint(x: source.bounds.midX, y: 0), to: nil).x
+        origin = source.map { $0.convert(NSPoint(x: $0.bounds.midX, y: 0), to: nil).x } ?? 540
         self.page = page
         closing = false
         bar.delegate = self

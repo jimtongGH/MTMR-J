@@ -1,6 +1,8 @@
 // MTMR-J widget "j.symbol": a button showing an SF Symbol, drawn by the system at Touch Bar size
-// (no pre-rendered PNG to generate or keep in sync). What it does comes from the preset's "actions".
-// Settings: "symbol" (SF Symbol name, required), "size" (points, default 18), "weight" ("regular", "medium", ...).
+// (no pre-rendered PNG to generate or keep in sync). What it does: "page" opens that page (JPages), unfolding
+// from this button; otherwise the preset's "actions".
+// Settings: "symbol" (SF Symbol name, required), "size" (points, default 18), "weight" ("regular", "medium", ...),
+// "page" (e.g. "control").
 import AppKit
 
 @MainActor final class JSymbolItem: JButtonItem {
@@ -18,6 +20,11 @@ import AppKit
         } else {
             Log.named("plugins")("j.symbol: unknown SF Symbol \(name)")
             title = "?"
+        }
+        let page = config.string("page", "")
+        if !page.isEmpty {
+            JPageHost.shared.offer(page, from: view)
+            setDefaultGestures(tap: { [weak self] in JPageHost.shared.open(page, from: self?.view) }, longTap: nil)
         }
     }
 

@@ -19,7 +19,6 @@ import CoreLocation
     private var top = NSAttributedString()
     private var timer: Timer?
     private var activityToken: JToken?
-    private var pageToken: NSObjectProtocol?
     private static let log = Log.named("weather")
 
     init(identifier: NSTouchBarItem.Identifier, config: JConfig) {
@@ -43,23 +42,17 @@ import CoreLocation
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
         manager.distanceFilter = 1000
-        pageToken = Signal.observe(Signal.openPage) { [weak self] n in
-            MainActor.assumeIsolated { if n.object as? String == "weather" { self?.tapped() } }
-        }
+        JPageHost.shared.offer("weather", from: box)
         activityToken = JActivity.shared.observe { [weak self] active in self?.activityChanged(active) }
         activityChanged(true)
     }
 
     required init?(coder _: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    deinit {
-        timer?.invalidate()
-        if let pageToken { DistributedNotificationCenter.default().removeObserver(pageToken) }
-    }
+    deinit { timer?.invalidate() }
 
     @objc private func tapped() {
         JFeel.tap()
-        guard let w = Weather.read() else { return }
-        JPageHost.shared.open(JWeatherPage(w), from: box)
+        JPageHost.shared.open("weather", from: box)
     }
 
     @objc private func held(_ g: NSPressGestureRecognizer) {

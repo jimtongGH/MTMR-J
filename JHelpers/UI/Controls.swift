@@ -6,7 +6,6 @@ extension NSTextField {
     func setIfChanged(_ v: String) { if stringValue != v { stringValue = v } }
 }
 
-let accent = NSColor(srgbRed: 0.33, green: 0.85, blue: 0.80, alpha: 1)   // 青绿色
 
 // MARK: - Touch Bar 控件
 /// 支持点按和长按的按钮

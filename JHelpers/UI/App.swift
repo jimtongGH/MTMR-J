@@ -3,7 +3,7 @@
 import Cocoa
 import UserNotifications
 
-enum Mode: String { case menu, ruler, manage, alert, idle, control, scrub, pins }   // idle：被点通知唤起，处理完就退出
+enum Mode: String { case menu, ruler, manage, alert, idle, scrub, pins }   // idle：被点通知唤起，处理完就退出
 
 /// 一个页面的配置：有哪些按钮、多久没人碰自动收起、多久刷新一次
 struct PageSpec {
@@ -45,11 +45,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
     var scrubTouched = Date.distantPast
     var scrubDuration: Double = 0        // 最近一次读到的视频总时长（拖动时用，不再现查）
     var scrubPaused: Bool?
-    var toggleShown: [String: Bool] = [:]
     var lastSeek = Date.distantPast
 
-    // 控制中心
-    var toggles: [String: TapButton] = [:]
 
     // 提醒页
     var alertQueue: [String] = []
@@ -148,7 +145,6 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
         case .ruler:   return rulerSpec
         case .manage:  return manageSpec
         case .alert:   return alertSpec
-        case .control: return controlSpec
         case .scrub:   return scrubSpec
         case .pins:    return pinsSpec
         case .idle:    return nil
@@ -183,7 +179,6 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
         switch mode {
         case .menu, .ruler, .manage: return timersItem(key, id, item)
         case .alert:   return alertItem(key, id, item)
-        case .control: return controlItem(key, id, item)
         case .scrub:   return scrubItem(key, id, item)
         case .pins:    return pinsItem(key, id, item)
         case .idle:    return nil

@@ -4,7 +4,8 @@
 //   so changes never reload the whole bar.
 // - Updates on app launch / quit, ranking or pin changes, and at midnight (calendar date). Only the row is
 //   rebuilt, icons come from a small in-memory cache. Nothing runs while idle.
-// - Tap: open the app. Long press: pin it, or open the pins page if pinned (never quits an app).
+// - Tap: open the app. Double tap: pin / unpin. Long press: pinned → the pins page (reorder, quit, unpin);
+//   not pinned → quit it normally (like ⌘Q: unsaved work is still asked about).
 // - Layout: "align": "left". The row is as wide as its icons and shrinks (then scrolls) when the bar is full.
 import AppKit
 
@@ -123,8 +124,14 @@ import AppKit
             iv.centerXAnchor.constraint(equalTo: centerXAnchor), iv.centerYAnchor.constraint(equalTo: centerYAnchor),
             iv.widthAnchor.constraint(equalToConstant: 26), iv.heightAnchor.constraint(equalToConstant: 26),
         ])
+        // a single tap opens at once (no waiting to see if a second tap comes); a double tap also pins:
+        // its first tap has opened the app already, which does no harm
         let tap = NSClickGestureRecognizer(target: self, action: #selector(tapped))
         tap.allowedTouchTypes = .direct
+        let double = NSClickGestureRecognizer(target: self, action: #selector(doubleTapped))
+        double.numberOfClicksRequired = 2
+        double.allowedTouchTypes = .direct
+        addGestureRecognizer(double)
         let hold = NSPressGestureRecognizer(target: self, action: #selector(held(_:)))
         hold.allowedTouchTypes = .direct
         hold.minimumPressDuration = 0.5
@@ -140,9 +147,18 @@ import AppKit
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
+    @objc private func doubleTapped() {
+        JFeel.hold()
+        Pins.toggle(bundle)
+    }
+
+    /// Long press: pinned → the pins page; else quit the app the normal way (like ⌘Q). Not running: nothing.
     @objc private func held(_ g: NSPressGestureRecognizer) {
         guard g.state == .began else { return }
+        if Pins.isPinned(bundle) { JFeel.hold(); Pins.manage(); return }
+        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundle)
+        guard !apps.isEmpty else { return }
         JFeel.hold()
-        Pins.longPress(bundle)
+        apps.forEach { $0.terminate() }
     }
 }

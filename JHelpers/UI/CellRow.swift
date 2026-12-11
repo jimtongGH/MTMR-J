@@ -1,25 +1,30 @@
 // 一排可拖动排序的格子（自己画、自己处理触摸：系统按钮会吃掉触摸，没法拖）。计时器管理页和常驻管理页共用
-//   轻点格子 = onTap；点格子右边的 × = onCancel
+//   轻点格子 = onTap；格子右边是一排操作键（默认一个 ×）：点 × = onCancel，点其他键 = onAction(id, 图标名)
 //   按住 0.35 秒浮起来（震一下）后左右拖 = 换顺序，每换过一个位置轻震一下，松手 onMove
 //   放不下时手指左右滑动查看，左右边缘按有没有被藏起来的内容渐暗；拖到边缘自动往那边滚
-// 子类只管画格子里的内容（drawContent）
+// 子类只管画格子里的内容（drawContent），要别的操作键就改 actions(for:)
 import Cocoa
 
 class CellRow: NSView {
     var ids: [String] = [] { didSet { clampOffset(); updateFade(); needsDisplay = true } }
     var onTap: ((String) -> Void)?
     var onCancel: ((String) -> Void)?
+    var onAction: ((String, String) -> Void)?
     var onMove: (([String]) -> Void)?
     var onTouch: (() -> Void)?
     var highlightFirst = false            // 第一个格子带青绿色框
     var dragging: Bool { drag != nil }
 
-    let cellW: CGFloat, gap: CGFloat = 6, xW: CGFloat
+    let cellW: CGFloat, gap: CGFloat = 6, xW: CGFloat    // xW：每个操作键的宽度
+    let slots: Int                                       // 每格右边几个操作键（位置固定，空的不画也不响应）
+    /// 这一格的操作键图标（SF Symbol 名，"" = 这个位置空着），从左到右，个数 = slots
+    func actions(for id: String) -> [String] { ["xmark"] }
+    private var trailing: CGFloat { xW * CGFloat(slots) }
     static func width(for n: Int, cell: CGFloat) -> CGFloat { CGFloat(n) * cell + CGFloat(max(n - 1, 0)) * 6 }
     var contentWidth: CGFloat { Self.width(for: ids.count, cell: cellW) }
 
-    init(cell: CGFloat, closeWidth: CGFloat) {
-        cellW = cell; xW = closeWidth
+    init(cell: CGFloat, closeWidth: CGFloat, slots: Int = 1) {
+        cellW = cell; xW = closeWidth; self.slots = slots
         super.init(frame: .zero)
         allowedTouchTypes = [.direct]
         wantsRestingTouches = true
@@ -65,21 +70,29 @@ class CellRow: NSView {
             cell(d.id, x: min(max(d.x - d.offset, 0), contentWidth - cellW), first: order.first == d.id, lifted: true)
         }
     }
-    private static let closeImage = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?
-        .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .semibold).applying(.init(paletteColors: [.secondaryLabelColor])))
+    private static var symbols: [String: NSImage] = [:]
+    private static func symbol(_ name: String) -> NSImage? {
+        if let i = symbols[name] { return i }
+        let i = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .semibold).applying(.init(paletteColors: [.secondaryLabelColor])))
+        symbols[name] = i
+        return i
+    }
 
     private func cell(_ id: String, x: CGFloat, first: Bool, lifted: Bool) {
         let r = NSRect(x: x, y: 0, width: cellW, height: bounds.height)
         let path = NSBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6)
         NSColor(white: lifted ? 0.40 : 0.21, alpha: 1).setFill(); path.fill()
         if first && highlightFirst { accent.setStroke(); path.lineWidth = 2; path.stroke() }
-        NSColor(white: 1, alpha: 0.12).setFill()                          // × 区分隔线
-        NSRect(x: r.maxX - xW, y: 8, width: 1, height: r.height - 16).fill()
-        if let img = Self.closeImage {
+        for (k, name) in actions(for: id).prefix(slots).enumerated() {
+            let x0 = r.maxX - trailing + CGFloat(k) * xW
+            NSColor(white: 1, alpha: 0.12).setFill()                      // 操作键分隔线
+            NSRect(x: x0, y: 8, width: 1, height: r.height - 16).fill()
+            guard !name.isEmpty, let img = Self.symbol(name) else { continue }
             let sz = img.size
-            img.draw(in: NSRect(x: r.maxX - xW / 2 - sz.width / 2, y: (r.height - sz.height) / 2, width: sz.width, height: sz.height))
+            img.draw(in: NSRect(x: x0 + xW / 2 - sz.width / 2, y: (r.height - sz.height) / 2, width: sz.width, height: sz.height))
         }
-        drawContent(id, in: NSRect(x: r.minX, y: 0, width: r.width - xW, height: r.height))
+        drawContent(id, in: NSRect(x: r.minX, y: 0, width: r.width - trailing, height: r.height))
     }
 
     // MARK: 触摸
@@ -140,8 +153,12 @@ class CellRow: NSView {
         }
         guard !moved, let i = downIndex, i < ids.count else { return }
         let id = ids[i]
+        let k = Int((x - (cellX(i) + cellW - trailing)) / xW)
+        guard k >= 0 else { Haptic.shared.tap(3); onTap?(id); return }
+        let list = actions(for: id)
+        guard k < list.count, !list[k].isEmpty else { return }                 // 空着的位置：不响应
         Haptic.shared.tap(3)
-        if x > cellX(i) + cellW - xW { onCancel?(id) } else { onTap?(id) }
+        list[k] == "xmark" ? onCancel?(id) : onAction?(id, list[k])
     }
 
     override func touchesCancelled(with e: NSEvent) { hold?.invalidate(); drag = nil; needsDisplay = true }

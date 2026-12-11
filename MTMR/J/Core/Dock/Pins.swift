@@ -10,11 +10,15 @@ enum Pins {
         Signal.post(Signal.dockApply)
     }
 
-    /// 长按 Dock 图标：没常驻的设为常驻（第一个放第 1 位，之后新加的放第 2 位）；已常驻的打开常驻管理页
-    static func longPress(_ bundle: String) {
+    static func isPinned(_ bundle: String) -> Bool { read().contains(bundle) }
+
+    /// Double tap on a Dock icon: pin the app (first, or right after the first pin), or unpin it.
+    static func toggle(_ bundle: String) {
         var p = read()
-        if p.contains(bundle) { spawnDetached(Bin.ui, ["pins"]); return }
-        p.insert(bundle, at: p.isEmpty ? 0 : 1)
+        if let i = p.firstIndex(of: bundle) { p.remove(at: i) } else { p.insert(bundle, at: p.isEmpty ? 0 : 1) }
         write(p)
     }
+
+    /// The pins page: reorder, quit or unpin.
+    static func manage() { spawnDetached(Bin.ui, ["pins"]) }
 }

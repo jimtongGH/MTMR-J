@@ -1,13 +1,18 @@
-// 常驻 App 管理页的一排：每格一个 App 图标；× = 取消常驻；按住拖动换顺序（见 CellRow）
+// 常驻 App 管理页的一排：每格一个 App 图标，右边两个键：⏻ 退出（只在运行中时有）、取消常驻；按住拖动换顺序（见 CellRow）
 import Cocoa
 
 final class PinRow: CellRow {
-    static let cell: CGFloat = 76
+    static let cell: CGFloat = 104
     static func width(for n: Int) -> CGFloat { width(for: n, cell: cell) }
     private var icons: [String: NSImage] = [:]       // 只缓存这一页显示的几个，页面关掉就释放
 
-    init() { super.init(cell: Self.cell, closeWidth: 30) }
+    init() { super.init(cell: Self.cell, closeWidth: 30, slots: 2) }
     required init?(coder: NSCoder) { fatalError() }
+
+    static let quit = "power", unpin = "pin.slash"
+    override func actions(for id: String) -> [String] {
+        [NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty ? "" : Self.quit, Self.unpin]
+    }
 
     private func icon(_ b: String) -> NSImage? {
         if let i = icons[b] { return i }

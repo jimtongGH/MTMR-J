@@ -15,7 +15,7 @@
 cd "$(dirname "$0")" || exit 1
 OUT="${OUT:-$HOME/Library/Application Support/MTMR/Extras}"
 C=../MTMR/J/Core
-CORE="$C/Shared/*.swift $C/UI/*.swift $C/Timers/*.swift $C/Status/*.swift $C/Media/*.swift $C/Dock/*.swift"
+CORE="$C/Shared/*.swift $C/UI/*.swift $C/System/*.swift $C/Timers/*.swift $C/Status/*.swift $C/Media/*.swift $C/Dock/*.swift"
 T=$(mktemp -d)
 : > "$T/empty.modulemap"
 # 命令行工具里有个重复的 SwiftBridging 模块定义会让编译报错，用 overlay 把它屏蔽掉
@@ -40,10 +40,10 @@ rm -f "$OUT/.tbtest"
 
 APP=TimerBar.app
 mkdir -p "$OUT/$APP/Contents/MacOS" "$OUT/$APP/Contents/Resources"
-build "$APP/Contents/MacOS/TimerBar" timerbar.swift $CORE Media/*.swift System/*.swift UI/*.swift && \
+build "$APP/Contents/MacOS/TimerBar" timerbar.swift $CORE Media/*.swift UI/*.swift && \
 build tbcore tbcore.swift $CORE Diag/*.swift && \
 build tbdock tbdock.swift $CORE Dock/*.swift && \
-build tbctl tbctl.swift System/*.swift && \
+build tbctl tbctl.swift $CORE && \
 cp AppIcon.icns "$OUT/$APP/Contents/Resources/AppIcon.icns" && \
 sed "s|@EXTRAS@|$OUT|g" media.applescript > "$OUT/media.applescript" && \
 sed "s|@EXTRAS@|$OUT|g" local.mtmr.tbdock.plist > "$OUT/local.mtmr.tbdock.plist" && \
