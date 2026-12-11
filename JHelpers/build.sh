@@ -4,7 +4,7 @@
 #   ../MTMR/J/Core  shared with the MTMR-J widgets inside MTMR: paths, storage, signals, timers,
 #                   battery / clock text, media cache, Dock pins / usage / ordering
 #   ./              helper-only code: Media (mediad, Safari), System, Dock (daemon, icons, config),
-#                   UI (TimerBar pages), Diag, Main (entry points + tests), Tools
+#                   UI (TimerBar pages), Diag, Main (entry points + tests)
 # Installs into OUT (default ~/Library/Application Support/MTMR/Extras):
 #   tbcore        = Core + Diag                       (CLI, a few ms per call)
 #   tbdock        = Core + Dock                       (Dock daemon)
