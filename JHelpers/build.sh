@@ -68,10 +68,6 @@ rc=$?
 # Sign with the stable local identity when there is one (permissions survive rebuilds), else ad hoc
 ID=$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development/{print $2; exit}')
 codesign --force --sign "${ID:--}" "$OUT/$APP" 2>/dev/null
-# 主界面控制中心按钮的图标（SF Symbols → icons/cc.png；页面里的图标是程序直接画的）
-mkdir -p "$T/icons"; cp Tools/MakeIcons.swift "$T/icons/main.swift"
-swiftc -vfsoverlay "$T/overlay.yaml" -Xcc -ivfsoverlay -Xcc "$T/overlay.yaml" "$T/icons/main.swift" -o "$T/icons/makeicons" && \
-(cd "$OUT" && "$T/icons/makeicons" icons cc=switch.2)
 pkill -f 'MacOS/TimerBar mediad'      # 换上新版 mediad（主界面下一次刷新会拉起）
 rm -rf "$T"
 exit 0

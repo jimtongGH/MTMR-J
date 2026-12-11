@@ -12,6 +12,7 @@ extension JPlugins {
         "j.media.play": { id, _ in JMediaItem(identifier: id, part: .play) },
         "j.media.title": { id, _ in JMediaItem(identifier: id, part: .title) },
         "j.dock": { JDockItem(identifier: $0, config: $1) },
+        "j.symbol": { JSymbolItem(identifier: $0, config: $1) },
     ]
 
     /// Unknown "j.*" types show a visible placeholder instead of breaking the bar.
