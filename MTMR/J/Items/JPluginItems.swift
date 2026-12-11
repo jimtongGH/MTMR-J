@@ -8,6 +8,7 @@ extension JPlugins {
     @MainActor static let widgets: [String: Factory] = [
         "j.clock":   { JClockItem(identifier: $0, config: $1) },
         "j.battery": { JBatteryItem(identifier: $0, config: $1) },
+        "j.countdown": { JCountdownItem(identifier: $0, config: $1) },
     ]
 
     /// Unknown "j.*" types show a visible placeholder instead of breaking the bar.

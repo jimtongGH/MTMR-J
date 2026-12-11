@@ -16,23 +16,26 @@ func tabDigits(_ s: String) -> String {
     return String(o)
 }
 
-func slot(icon: String, time: String) -> String { icon + " " + tabDigits(time) }
-
 func statusLine() -> String { statusLine(readTimers()) }
 
-/// 纯计算：给定计时器，主界面显示什么
+/// One piece of the main-bar countdown: text (plain digits) and whether it is overdue (shown red).
+struct StatusPart: Equatable { let text: String; let overdue: Bool }
+
+/// 纯计算：给定计时器，主界面显示哪几段（原生部件和 tbcore 共用这一份规则）
+/// 没有计时器：整项隐藏（开新计时器改成长按时间）。只显示排第一的那个；其余的用 +N 表示，里面有超时的 +N 变红
+func statusParts(_ timers: [TimerInfo]) -> [StatusPart] {
+    guard let t = timers.first else { return [] }
+    var parts = [t.fired ? StatusPart(text: ICON_RUN + " " + fmtOver(t.left), overdue: true)
+                         : StatusPart(text: (t.paused ? ICON_PAUSE : ICON_RUN) + " " + fmtLeft(t.left), overdue: false)]
+    let hidden = timers.dropFirst()
+    if !hidden.isEmpty { parts.append(StatusPart(text: "+\(hidden.count)", overdue: hidden.contains { $0.fired })) }
+    return parts
+}
+
+/// 纯计算：tbcore 给 MTMR 文字项用的版本（数学数字等宽、ANSI 上色）
 func statusLine(_ timers: [TimerInfo]) -> String {
-    // 没有计时器：整项隐藏（开新计时器改成长按时间）
-    if timers.isEmpty { return "" }
-    // 只显示排第一的那个；其余的用 +N 表示，里面有超时的 +N 变红
-    var parts = timers.prefix(1).map { t in
-        t.fired ? RED + slot(icon: ICON_RUN, time: fmtOver(t.left)) + RESET
-                : slot(icon: t.paused ? ICON_PAUSE : ICON_RUN, time: fmtLeft(t.left))
-    }
-    let hidden = timers.dropFirst(1)
-    if !hidden.isEmpty {
-        let more = "+" + tabDigits(String(hidden.count))
-        parts.append(hidden.contains { $0.fired } ? RED + more + RESET : more)
-    }
-    return parts.joined(separator: " ")   // 倒计时和 +N 之间只留一个空格
+    statusParts(timers).map { p in
+        let t = tabDigits(p.text)
+        return p.overdue ? RED + t + RESET : t
+    }.joined(separator: " ")   // 倒计时和 +N 之间只留一个空格
 }
