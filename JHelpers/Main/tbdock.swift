@@ -44,15 +44,7 @@ case "_calicon":   // 测试：tbdock _calicon 2026-12-08 out.png  按指定日�
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: CommandLine.arguments[3]))
     }
 case "pin" where CommandLine.arguments.count > 2:
-    let b = CommandLine.arguments[2]
-    var p = Pins.read()
-    if p.contains(b) {
-        // 已常驻：打开常驻管理页（拖动换顺序、点 × 取消）
-        spawnDetached(Bin.ui, ["pins"])
-        exit(0)
-    }
-    p.insert(b, at: p.isEmpty ? 0 : 1)                              // 第一个常驻放第 1 位，之后新加的放第 2 位
-    Pins.write(p)          // 写入时会通知后台马上重排
+    Pins.longPress(CommandLine.arguments[2])
 case "scores":
     let t = now(), h = hourNow()
     for a in runningApps() {

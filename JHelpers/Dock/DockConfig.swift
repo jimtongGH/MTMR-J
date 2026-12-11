@@ -50,18 +50,24 @@ func writeDock(_ bundles: [String], apps: [DockApp]) -> Bool {
     return true
 }
 
+/// MTMR 配置里放的是原生 Dock 部件（j.dock）：它自己画这一排，后台只负责排序（写 order.json），不改配置
+func configUsesNativeDock() -> Bool {
+    guard let data = FileManager.default.contents(atPath: MTMR_ITEMS) else { return false }
+    return String(decoding: data, as: UTF8.self).contains("\"j.dock\"")
+}
+
 func apply(force: Bool = false) {
     let running = runningApps()
     let pins = Pins.read()
-    // 常驻的：在运行的用运行中的那个，没运行的找到 App 位置、图标变暗；卸载了的跳过
-    let pinApps: [DockApp] = pins.compactMap { b in
-        if let a = running.first(where: { $0.bundle == b }) { return a }
-        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: b).map { DockApp(bundle: b, url: $0, dim: true) }
+    if configUsesNativeDock() {
+        let smart = desiredOrder(running.filter { !pins.contains($0.bundle) })
+        if force || smart != order { order = smart; Store.writeJSON(ORDER_FILE, order) }
+        return
     }
     let rest = running.filter { !pins.contains($0.bundle) }
     let smart = desiredOrder(rest)                      // 非常驻的照常按热度排
-    let full = pinApps.map(\.bundle) + smart
-    let all = pinApps + rest
+    let all = dockRow(pins: pins, running: running, smart: smart)   // 常驻在前（没运行的变暗），其余按热度
+    let full = all.map(\.bundle)
     let iconsChanged = all.contains { !FileManager.default.fileExists(atPath: iconPath($0)) }
     // 不只看内存里记的顺序：配置文件里实际的 Dock（顺序 + 图标）和该有的对不上也要重写
     //   （被别的程序写回了旧配置、常驻的 App 退出 / 打开了要换亮暗图标）

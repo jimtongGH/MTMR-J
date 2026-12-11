@@ -111,6 +111,16 @@ check(FileLock.hold(lockPath) == nil, "单实例：第二个拿不到")
 if let held { close(held) }
 check(!FileLock.isHeld(lockPath), "放掉后空闲")
 
+// MARK: Dock 一排的组成（后台和原生 Dock 部件共用）
+let fakeURL = URL(fileURLWithPath: "/Applications/X.app")
+let runA = DockApp(bundle: "a", url: fakeURL), runB = DockApp(bundle: "b", url: fakeURL), runC = DockApp(bundle: "c", url: fakeURL)
+eq(dockRow(pins: [], running: [runA, runB, runC], smart: ["c", "a", "b"]).map(\.bundle), ["c", "a", "b"], "按排序")
+eq(dockRow(pins: ["b"], running: [runA, runB, runC], smart: ["c", "a"]).map(\.bundle), ["b", "c", "a"], "常驻在前")
+eq(dockRow(pins: [], running: [runA, runB, runC], smart: ["b"]).map(\.bundle), ["b", "a", "c"], "还没排的新 App 在后面，保持启动先后")
+check(dockRow(pins: ["b"], running: [runA, runB], smart: ["a"]).first?.dim == false, "在运行的常驻不变暗")
+eq(dockRow(pins: ["no.such.app.zz"], running: [runA], smart: ["a"]).map(\.bundle), ["a"], "卸载了的常驻跳过")
+eq(statusParts([]), [], "没有计时器整项隐藏")
+
 // MARK: 日志有界
 let lg = Log(path: tmp + "/big.log", tag: "t")
 for i in 0..<2000 { lg("第 \(i) 行，填充填充填充填充填充填充填充填充填充") }

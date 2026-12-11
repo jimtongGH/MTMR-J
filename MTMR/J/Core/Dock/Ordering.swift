@@ -40,3 +40,16 @@ func rankOrder(_ bundles: [String], previous: [String], score sc: (String) -> Do
     }
     return cur
 }
+
+/// 一排 Dock 该放哪些 App、什么顺序：常驻的在前（在运行的用运行中的那个，没运行的变暗，卸载了的跳过），
+/// 其余在运行的按 smart 顺序（smart 里还没有的新 App 排在最后，等 Dock 后台排好）。Dock 后台和原生 Dock 部件共用
+func dockRow(pins: [String], running: [DockApp], smart: [String]) -> [DockApp] {
+    let pinApps: [DockApp] = pins.compactMap { b in
+        if let a = running.first(where: { $0.bundle == b }) { return a }
+        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: b).map { DockApp(bundle: b, url: $0, dim: true) }
+    }
+    let rest = running.filter { !pins.contains($0.bundle) }
+    let pos = Dictionary(smart.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+    let sorted = rest.enumerated().sorted { (pos[$0.element.bundle] ?? Int.max, $0.offset) < (pos[$1.element.bundle] ?? Int.max, $1.offset) }
+    return pinApps + sorted.map(\.element)
+}
