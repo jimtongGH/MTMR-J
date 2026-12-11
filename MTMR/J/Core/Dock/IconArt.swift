@@ -40,7 +40,10 @@ func paintDate(_ rep: NSBitmapImageRep, px: CGFloat, date: Date) {
     NSRect(x: px * 0.2, y: top(0.27), width: px * 0.6, height: px * 0.17).fill()
     NSGradient(starting: bodyBottom, ending: bodyTop)?.draw(in: NSRect(x: px * 0.12, y: top(0.92), width: px * 0.76, height: px * 0.58), angle: 90)
     // 月份：跟系统语言走（中文 "12月"，英文 "DEC"）
-    let lang = Locale(identifier: Locale.preferredLanguages.first ?? "en")
+    // 取系统的语言（全局设置），不受某个 App 自己的语言设置影响（MTMR 可以单独设成中文），和系统 Dock 一致
+    let system = (CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
+                                         kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String])?.first
+    let lang = Locale(identifier: system ?? Locale.preferredLanguages.first ?? "en")
     let f = DateFormatter(); f.locale = lang; f.setLocalizedDateFormatFromTemplate("MMM")
     let month = f.string(from: date).uppercased()
     let day = String(Calendar.current.component(.day, from: date))
