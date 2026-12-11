@@ -5,11 +5,10 @@
 // - Updates on app launch / quit, ranking or pin changes, and at midnight (calendar date). Only the row is
 //   rebuilt, icons come from a small in-memory cache. Nothing runs while idle.
 // - Tap: open the app. Long press: pin it, or open the pins page if pinned (never quits an app).
-// - Settings: "maxWidth" (points, default 640): wider rows scroll sideways.
+// - Layout: "align": "left". The row is as wide as its icons and shrinks (then scrolls) when the bar is full.
 import AppKit
 
 @MainActor final class JDockItem: NSCustomTouchBarItem {
-    private let maxWidth: CGFloat
     private let stack = NSStackView()
     private let scroll = NSScrollView()
     private var widthConstraint: NSLayoutConstraint!
@@ -22,8 +21,7 @@ import AppKit
     private var activityToken: JToken?
     private static let slot: CGFloat = 34, icon: CGFloat = 26
 
-    init(identifier: NSTouchBarItem.Identifier, config: JConfig) {
-        maxWidth = CGFloat(config.number("maxWidth", 640, in: 100...1200))
+    init(identifier: NSTouchBarItem.Identifier, config _: JConfig) {
         super.init(identifier: identifier)
         stack.orientation = .horizontal
         stack.spacing = 0
@@ -33,8 +31,14 @@ import AppKit
         scroll.drawsBackground = false
         scroll.horizontalScrollElasticity = .allowed
         scroll.verticalScrollElasticity = .none
+        // Width: as wide as the icons, but the first thing to give way when the bar is full, so the items
+        // beside it (weather, time…) are never pushed off; the rest of the row scrolls. (MTMR's own centre
+        // area doesn't show this view, so j.dock stays in the left group.)
         widthConstraint = scroll.widthAnchor.constraint(equalToConstant: 0)
+        widthConstraint.priority = .init(740)          // just below the other items' compression resistance (750)
         widthConstraint.isActive = true
+        scroll.widthAnchor.constraint(greaterThanOrEqualToConstant: JDockItem.slot * 3).isActive = true
+        scroll.setContentCompressionResistancePriority(.init(1), for: .horizontal)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
@@ -96,7 +100,7 @@ import AppKit
             stack.addArrangedSubview(JDockButton(bundle: app.bundle, image: img, slot: JDockItem.slot))
         }
         icons = kept
-        widthConstraint.constant = min(CGFloat(row.count) * JDockItem.slot, maxWidth)
+        widthConstraint.constant = CGFloat(row.count) * JDockItem.slot
         JDockItem.log("row \(row.count) apps, \(row.filter(\.dim).count) dimmed, width \(Int(widthConstraint.constant))")
     }
     private static let log = Log.named("dock")

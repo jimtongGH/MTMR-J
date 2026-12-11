@@ -126,7 +126,6 @@ end try
 end if
 if cur is "" then return ""
 set s to text 2 thru -1 of cur
-if src is "music" and (count of s) > 22 then set s to (text 1 thru 21 of s) & "…"
 return src & tab & (character 1 of cur) & tab & s
 end timeout
 end mediaState

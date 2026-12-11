@@ -36,7 +36,7 @@ extension App {
             // 剩下的宽度：整条 1085 点，减去 ✕(56)、轮盘(64)、计时器一排、收起按钮(36)，以及每两个按钮之间约 9 点的间距
             let hasTimers = timersWidth > 0
             let used = 56 + 64 + (hasTimers ? timersWidth + 36 + 9 * 4 : 9 * 2)
-            item.view = scrollRow(buttons, maxWidth: 1085 - used - 4)
+            item.view = scrollRow(buttons, maxWidth: 1085 - used - 4, fill: true)   // 轮盘固定在最右边
         case (.manage, "fold"):    // 收起 / 展开常用时长
             let b = TapButton(symbol: presetsHidden.isOn ? "chevron.left.2" : "chevron.right.2", width: 36)
             b.onTap = { [weak self] in presetsHidden.toggle(); self?.resetIdle(); self?.show(.manage) }
@@ -75,7 +75,8 @@ extension App {
             // 收起时：整条 1085 减 ✕(56)、«(36)、轮盘(64) 和 3 个约 9 点的间距
             let full = ReorderRow.width(for: timers.count)
             let roomHidden: CGFloat = 1085 - 56 - 36 - 64 - 27 - 4
-            timersWidth = presetsHidden.isOn ? min(full, roomHidden) : min(full, 870 - presetsMin - 70, 440)
+            // 收起时计时器一排占满剩下的宽度，« 和轮盘固定在最右边
+            timersWidth = presetsHidden.isOn ? roomHidden : min(full, 870 - presetsMin - 70, 440)
             r.widthAnchor.constraint(equalToConstant: timersWidth).isActive = true
             r.heightAnchor.constraint(equalToConstant: 30).isActive = true
             r.titleFor = { [weak self] t in self?.title(for: t) ?? NSAttributedString() }

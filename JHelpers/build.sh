@@ -68,6 +68,8 @@ rc=$?
 # Sign with the stable local identity when there is one (permissions survive rebuilds), else ad hoc
 ID=$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development/{print $2; exit}')
 codesign --force --sign "${ID:--}" "$OUT/$APP" 2>/dev/null
-pkill -f 'MacOS/TimerBar mediad'      # 换上新版 mediad（主界面下一次刷新会拉起）
+# 换上新版 mediad：它不响应普通的结束信号（AppKit 占着主线程），所以直接强制结束。它只有一个原子写的缓存和一把文件锁，
+# 强制结束不会留下坏数据；MTMR 里的媒体部件 30 秒内会重新拉起它（用 MTMR 的授权）
+pkill -9 -f 'MacOS/TimerBar mediad'
 rm -rf "$T"
 exit 0
