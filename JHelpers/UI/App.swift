@@ -3,7 +3,7 @@
 import Cocoa
 import UserNotifications
 
-enum Mode: String { case menu, ruler, manage, alert, idle, control, scrub, pins }   // idle：被点通知唤起，处理完就退出
+enum Mode: String { case menu, ruler, manage, alert, idle, control, scrub, pins, weather }   // idle：被点通知唤起，处理完就退出
 
 /// 一个页面的配置：有哪些按钮、多久没人碰自动收起、多久刷新一次
 struct PageSpec {
@@ -47,6 +47,9 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
     var scrubPaused: Bool?
     var toggleShown: [String: Bool] = [:]
     var lastSeek = Date.distantPast
+
+    // 天气页
+    var weatherShown: Weather.Snapshot?
 
     // 控制中心
     var toggles: [String: TapButton] = [:]
@@ -151,6 +154,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
         case .control: return controlSpec
         case .scrub:   return scrubSpec
         case .pins:    return pinsSpec
+        case .weather: return weatherSpec
         case .idle:    return nil
         }
     }
@@ -186,6 +190,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSWindowDe
         case .control: return controlItem(key, id, item)
         case .scrub:   return scrubItem(key, id, item)
         case .pins:    return pinsItem(key, id, item)
+        case .weather: return weatherItem(key, id, item)
         case .idle:    return nil
         }
     }

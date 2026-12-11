@@ -13,6 +13,7 @@ extension JPlugins {
         "j.media.title": { JMediaTitleItem(identifier: $0, config: $1) },
         "j.dock": { JDockItem(identifier: $0, config: $1) },
         "j.symbol": { JSymbolItem(identifier: $0, config: $1) },
+        "j.weather": { JWeatherItem(identifier: $0, config: $1) },
     ]
 
     /// Unknown "j.*" types show a visible placeholder instead of breaking the bar.

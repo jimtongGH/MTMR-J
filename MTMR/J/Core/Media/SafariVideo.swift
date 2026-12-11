@@ -68,3 +68,17 @@ func fmtVideo(_ s: Double) -> String {
     let t = Int(s.isFinite ? max(s, 0) : 0), h = t / 3600, m = t % 3600 / 60, x = t % 60
     return h > 0 ? String(format: "%d:%02d:%02d", h, m, x) : String(format: "%d:%02d", m, x)
 }
+
+/// fmtVideo 的反过来："1:02:05" / "12:03" → 秒；格式不对返回 nil
+func parseVideoTime(_ s: Substring) -> Double? {
+    let p = s.trimmingCharacters(in: .whitespaces).split(separator: ":").map { Int($0) }
+    guard (2...3).contains(p.count), !p.contains(where: { $0 == nil || $0! < 0 }) else { return nil }
+    return Double(p.reduce(0) { $0 * 60 + $1! })
+}
+
+/// 主界面视频那一行 "0:39 / 6:34" → (当前, 总长)
+func parseVideoProgress(_ text: String) -> (current: Double, duration: Double)? {
+    let parts = text.components(separatedBy: " / ")
+    guard parts.count == 2, let c = parseVideoTime(Substring(parts[0])), let d = parseVideoTime(Substring(parts[1])), d > 0 else { return nil }
+    return (min(c, d), d)
+}

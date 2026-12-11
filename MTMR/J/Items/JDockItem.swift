@@ -135,12 +135,14 @@ import AppKit
     required init?(coder _: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     @objc private func tapped() {
+        JFeel.tap()
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle) else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
     @objc private func held(_ g: NSPressGestureRecognizer) {
         guard g.state == .began else { return }
+        JFeel.hold()
         Pins.longPress(bundle)
     }
 }

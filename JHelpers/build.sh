@@ -11,7 +11,7 @@
 #   tbctl         = System                            (system toggles CLI)
 #   TimerBar.app  = Core + Media + System + UI        (pages + mediad; a real app for notifications)
 # Regression tests run first; nothing is installed if they fail.
-# Templates (media-*.applescript, local.mtmr.tbdock.plist) carry @EXTRAS@, filled with OUT on install.
+# Templates (media.applescript, local.mtmr.tbdock.plist) carry @EXTRAS@, filled with OUT on install.
 cd "$(dirname "$0")" || exit 1
 OUT="${OUT:-$HOME/Library/Application Support/MTMR/Extras}"
 C=../MTMR/J/Core
@@ -34,7 +34,7 @@ build() {   # build 输出 入口 源文件...
     swiftc $F "$@" "$T/$out/main.swift" -o "$T/$out/bin" && mkdir -p "$(dirname "$OUT/$out")" && mv -f "$T/$out/bin" "$OUT/$out"
 }
 # 回归测试先跑：不过就停在这里，不安装任何新版本（旧版本继续工作）
-build .tbtest tests.swift $CORE Media/Script.swift Media/SafariVideo.swift || exit 1
+build .tbtest tests.swift $CORE || exit 1
 "$OUT/.tbtest" || { rm -f "$OUT/.tbtest"; echo "tests failed, nothing installed"; exit 1; }
 rm -f "$OUT/.tbtest"
 
@@ -45,7 +45,7 @@ build tbcore tbcore.swift $CORE Diag/*.swift && \
 build tbdock tbdock.swift $CORE Dock/*.swift && \
 build tbctl tbctl.swift System/*.swift && \
 cp AppIcon.icns "$OUT/$APP/Contents/Resources/AppIcon.icns" && \
-for f in media-*.applescript; do sed "s|@EXTRAS@|$OUT|g" "$f" > "$OUT/$f"; done && \
+sed "s|@EXTRAS@|$OUT|g" media.applescript > "$OUT/media.applescript" && \
 sed "s|@EXTRAS@|$OUT|g" local.mtmr.tbdock.plist > "$OUT/local.mtmr.tbdock.plist" && \
 cat > "$OUT/$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

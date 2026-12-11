@@ -33,6 +33,35 @@ eq(fmtOver(-5), "−00:05", "超时")
 eq(fmtPreset(90), "1h30m", "预设 90")
 eq(fmtVideo(.nan), "0:00", "视频时间 NaN")
 eq(fmtVideo(3725), "1:02:05", "视频时间带小时")
+// 天气（Open-Meteo）：逐小时从当前这一小时开始、坏值跳过、10 天
+do {
+    let now = Date(timeIntervalSince1970: 10_000 + 1800)     // 第 2 个小时（10000）的中间
+    let json = """
+    {"utc_offset_seconds":3600,"current":{"temperature_2m":-0.4,"apparent_temperature":-4.2,"weather_code":3,"is_day":0},
+     "hourly":{"time":[6400,10000,13600,17200],"temperature_2m":[1,2,null,4],"weather_code":[0,0,61,71],"is_day":[1,1,1,0]},
+     "daily":{"time":[0,86400],"temperature_2m_min":[-3,-5],"temperature_2m_max":[2,1],"weather_code":[80,95]}}
+    """
+    let r = Weather.parse(Data(json.utf8), now: now)
+    check(r?.tzOffset == 3600 && r?.icon == "cloud.fill" && r?.feels == -4.2, "天气：时区、当前图标、体感")
+    check(r?.hours.map(\.temp) == [2, 4], "天气：从当前小时开始，坏值跳过")
+    check(r?.hours.last?.icon == "cloud.snow.fill", "天气：下雪图标")
+    check(r?.days.count == 2 && r?.days[0].low == -3 && r?.days[0].high == 2 && r?.days[0].icon == "cloud.sun.rain.fill", "天气：每天最低最高和图标")
+    check(Weather.parse(Data(json.utf8), now: now, hourCount: 1)?.hours.count == 1, "天气：小时数上限")
+    check(Weather.parse(Data("{\"hourly\":{}}".utf8), now: now) == nil && Weather.parse(Data("x".utf8), now: now) == nil, "天气：没有当前值、坏的不认")
+    eq(Weather.degrees(-0.3), "0°", "零下零点几显示 0°")
+    eq(Weather.symbol(0, day: false), "moon.stars.fill", "夜里晴天的图标")
+    // 日落 / 日出：太阳在天上 → 今天的日落；落了 → 下一次日出
+    let d0 = Weather.Day(date: Date(timeIntervalSince1970: 0), low: 0, high: 0, icon: "", sunrise: Date(timeIntervalSince1970: 100), sunset: Date(timeIntervalSince1970: 200))
+    let d1 = Weather.Day(date: Date(timeIntervalSince1970: 1000), low: 0, high: 0, icon: "", sunrise: Date(timeIntervalSince1970: 1100), sunset: Date(timeIntervalSince1970: 1200))
+    check(Weather.nextSunEvent([d0, d1], now: Date(timeIntervalSince1970: 150)).map { $0.sunset && $0.time.timeIntervalSince1970 == 200 } == true, "白天显示日落")
+    check(Weather.nextSunEvent([d0, d1], now: Date(timeIntervalSince1970: 250)).map { !$0.sunset && $0.time.timeIntervalSince1970 == 1100 } == true, "日落后显示明天日出")
+    check(Weather.nextSunEvent([], now: Date()) == nil, "没有数据不显示")
+    let old = Data("{\"place\":\"X\",\"units\":\"metric\",\"tzOffset\":0,\"temp\":1,\"icon\":\"cloud.fill\",\"hours\":[],\"days\":[]}".utf8)
+    check((try? JSONDecoder().decode(Weather.Snapshot.self, from: old))?.feels == nil, "旧的快照（没有体感）照样能读")
+}
+check(parseVideoProgress("0:39 / 6:34").map { $0 == (39, 394) } == true, "视频进度解析")
+check(parseVideoProgress("1:02:05 / 2:00:00").map { $0 == (3725, 7200) } == true, "视频进度带小时")
+check(parseVideoProgress("歌名 – 歌手") == nil && parseVideoProgress("1:00 / 0:00") == nil, "不是进度 / 总长为 0 不认")
 eq(tabDigits("1:0").unicodeScalars.map(\.value), [0x1D7E3, 0x3A, 0x1D7E2], "等宽数字")
 
 // MARK: 计时器换算和主界面文字（时钟、进程存活都注入）

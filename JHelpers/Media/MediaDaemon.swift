@@ -13,7 +13,6 @@ final class MediaDaemon: NSObject {
     private let log = Log.named("mediad")
     private var lockFD: Int32?
     private var query: Script?
-    private var actions: [String: Script] = [:]
 
     private var timer: Timer?
     private var interval: TimeInterval = 0
@@ -28,9 +27,8 @@ final class MediaDaemon: NSObject {
     func start() {
         guard let fd = FileLock.hold(Media.lock) else { exit(0) }   // 已经有一个在跑
         lockFD = fd
-        guard let q = Script(file: DIR + "/media-state.applescript", log: log) else { exit(1) }
+        guard let q = Script(file: DIR + "/media.applescript", log: log) else { exit(1) }
         query = q
-        for n in ["toggle", "next", "prev"] { actions[n] = Script(file: DIR + "/media-\(n).applescript", log: log) }
         checkAutomation()
         last = try? String(contentsOfFile: Media.cache, encoding: .utf8)
         observe()
@@ -75,7 +73,8 @@ final class MediaDaemon: NSObject {
             n.playing.toggle()
             write(n.raw)
         }
-        if case .failure(let e)? = actions[cmd]?.run() { log("动作 \(cmd) 出错 \(e.text)") }
+        guard ["toggle", "next", "prev"].contains(cmd) else { return }
+        if case .failure(let e)? = query?.call("act", [cmd]) { log("动作 \(cmd) 出错 \(e.text)") }
         pokedAt = Date()
         poke(expectChangeFrom: nil)
     }
