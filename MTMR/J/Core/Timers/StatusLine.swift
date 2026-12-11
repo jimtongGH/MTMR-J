@@ -21,12 +21,17 @@ func statusLine() -> String { statusLine(readTimers()) }
 /// One piece of the main-bar countdown: text (plain digits) and whether it is overdue (shown red).
 struct StatusPart: Equatable { let text: String; let overdue: Bool }
 
+/// 一个计时器的倒计时文字：⏱ 04:59 / ⏸ 04:59 / 超时 ⏱ −00:12（红）
+func countdownPart(_ t: TimerInfo) -> StatusPart {
+    t.fired ? StatusPart(text: ICON_RUN + " " + fmtOver(t.left), overdue: true)
+            : StatusPart(text: (t.paused ? ICON_PAUSE : ICON_RUN) + " " + fmtLeft(t.left), overdue: false)
+}
+
 /// 纯计算：给定计时器，主界面显示哪几段（原生部件和 tbcore 共用这一份规则）
 /// 没有计时器：整项隐藏（开新计时器改成长按时间）。只显示排第一的那个；其余的用 +N 表示，里面有超时的 +N 变红
 func statusParts(_ timers: [TimerInfo]) -> [StatusPart] {
     guard let t = timers.first else { return [] }
-    var parts = [t.fired ? StatusPart(text: ICON_RUN + " " + fmtOver(t.left), overdue: true)
-                         : StatusPart(text: (t.paused ? ICON_PAUSE : ICON_RUN) + " " + fmtLeft(t.left), overdue: false)]
+    var parts = [countdownPart(t)]
     let hidden = timers.dropFirst()
     if !hidden.isEmpty { parts.append(StatusPart(text: "+\(hidden.count)", overdue: hidden.contains { $0.fired })) }
     return parts

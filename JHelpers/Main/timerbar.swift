@@ -1,4 +1,4 @@
-// TimerBar.app：Touch Bar 页面（计时器、提醒、控制中心、视频进度条、常驻管理、天气）和 mediad 后台的入口，这里只做命令分发。
+// TimerBar.app：Touch Bar 页面（计时器、提醒、控制中心、视频进度条、常驻管理）和 mediad 后台的入口，这里只做命令分发。
 // 打包成 .app 是因为系统通知要求正式 App。页面实现在 src/UI/，各模块在 src/ 下对应目录
 import Cocoa
 import UserNotifications
@@ -26,6 +26,11 @@ case "alert":
         exit(0)
     }
     runUI(.alert, alertID: id)
+case "show-alert":   // 打开某个超时计时器的提醒页，不再响铃（点主界面红色的倒计时）
+    guard CommandLine.arguments.count > 2 else { exit(1) }
+    let id = CommandLine.arguments[2]
+    if let pid = alertPagePID(), pid != getpid() { Signal.post(Signal.timerAlert, object: id); exit(0) }
+    runUI(.alert, alertID: id, ring: false)
 case "pick":
     runUI(.ruler)
 case "scrub":     // Safari 视频整条进度条（主界面点歌名那一项打开）
@@ -37,8 +42,6 @@ case "mediad":    // 主界面"正在播放"的数据后台，由 tbcore 拉起�
     app.setActivationPolicy(.prohibited)
     let d = MediaDaemon(); d.start()
     withExtendedLifetime(d) { app.run() }
-case "weather":   // 天气页（点主界面的天气）
-    runUI(.weather)
 case "pins":      // 常驻 App 管理（长按已常驻的 Dock 图标）
     if Pins.read().isEmpty { exit(0) }
     runUI(.pins)

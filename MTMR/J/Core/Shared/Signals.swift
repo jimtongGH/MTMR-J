@@ -7,6 +7,7 @@ enum Signal {
     static let mediaCmd = Notification.Name("local.mtmr.media.cmd")          // 主界面点按：object = toggle / next / prev
     static let timerAlert = Notification.Name("mtmr.timer.alert")            // 有计时器到点：已开着的提醒页接手
     static let timerAction = Notification.Name("mtmr.timer.action")          // 通知上点了按钮：转给提醒页处理
+    static let openPage = Notification.Name("mtmr-j.page.open")            // 让 MTMR 打开一个页面：object = weather …
     static let batteryPopover = Notification.Name("com.smartbattery.togglePopover")
     // 系统发的
     static let screenLocked = Notification.Name("com.apple.screenIsLocked")

@@ -27,6 +27,7 @@ case "media-play":     print(Media.playGlyph(Media.now()))
 case "media-title":    print(Media.now()?.text ?? "")
 case "media-cmd":      Media.command(a.count > 2 ? a[2] : "toggle")
 case "media-poke":     Media.poke()
+case "open" where a.count > 2: Signal.post(Signal.openPage, object: a[2])   // MTMR 里的页面：tbcore open weather
 
 case "clock":          print(clockTitle())
 case "clock-date":     clockShowsDate.toggle()

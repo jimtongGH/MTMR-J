@@ -23,6 +23,7 @@ import AppKit
         videoWidth = CGFloat(config.number("videoWidth", 380, in: 160...700))
         super.init(identifier: identifier)
         for v in [box, scrubber] as [NSView] {
+            v.isHidden = true
             v.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(v)
             NSLayoutConstraint.activate([v.leadingAnchor.constraint(equalTo: container.leadingAnchor),
@@ -59,18 +60,30 @@ import AppKit
         let raw = now.map { $0.source + "\t" + $0.text } ?? ""
         guard raw != shown else { return }            // same text: keep where the user swiped to
         shown = raw
-        guard let now else { widthConstraint.constant = 0; container.isHidden = true; return }
-        container.isHidden = false
+        guard let now else { show(nil, width: 0); return }   // nothing playing: slide shut
         if now.source == "video", let p = parseVideoProgress(now.text) {
-            box.isHidden = true; scrubber.isHidden = false
             scrubber.update(current: p.current, duration: p.duration)
-            widthConstraint.constant = videoWidth
+            show(scrubber, width: videoWidth)
             return
         }
         let (song, artist) = JMediaTitleItem.split(now.text, music: now.source == "music")
         box.set(top: song, bottom: artist)
-        box.isHidden = false; scrubber.isHidden = true; scrubber.leave()
-        widthConstraint.constant = boxWidth
+        scrubber.leave()
+        show(box, width: boxWidth)
+    }
+
+    /// Switch to `view` (or to nothing) and change width, through the shared Motion: the Dock slides along,
+    /// the new content fades in, the old one fades out.
+    private func show(_ view: NSView?, width: CGFloat) {
+        for v in [box, scrubber] as [NSView] where v !== view && !v.isHidden {
+            Motion.fade(v, in: false) { [weak v] in MainActor.assumeIsolated { if v?.alphaValue == 0 { v?.isHidden = true } } }
+        }
+        if let view, view.isHidden || view.alphaValue < 1 {
+            view.alphaValue = 0
+            view.isHidden = false
+            Motion.fade(view, in: true)
+        }
+        Motion.resize(widthConstraint, to: width, in: container)
     }
 
     /// "Song – Artist" → (song, artist). Splits at the last " – " (song names may contain one); video text stays one line.

@@ -100,7 +100,7 @@ import AppKit
             stack.addArrangedSubview(JDockButton(bundle: app.bundle, image: img, slot: JDockItem.slot))
         }
         icons = kept
-        widthConstraint.constant = CGFloat(row.count) * JDockItem.slot
+        Motion.resize(widthConstraint, to: CGFloat(row.count) * JDockItem.slot, in: scroll)
         JDockItem.log("row \(row.count) apps, \(row.filter(\.dim).count) dimmed, width \(Int(widthConstraint.constant))")
     }
     private static let log = Log.named("dock")

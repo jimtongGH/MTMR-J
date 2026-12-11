@@ -15,7 +15,7 @@
 cd "$(dirname "$0")" || exit 1
 OUT="${OUT:-$HOME/Library/Application Support/MTMR/Extras}"
 C=../MTMR/J/Core
-CORE="$C/Shared/*.swift $C/Timers/*.swift $C/Status/*.swift $C/Media/*.swift $C/Dock/*.swift"
+CORE="$C/Shared/*.swift $C/UI/*.swift $C/Timers/*.swift $C/Status/*.swift $C/Media/*.swift $C/Dock/*.swift"
 T=$(mktemp -d)
 : > "$T/empty.modulemap"
 # 命令行工具里有个重复的 SwiftBridging 模块定义会让编译报错，用 overlay 把它屏蔽掉
