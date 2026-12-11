@@ -284,6 +284,29 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4A4A4A4A4A4A4A4A4A4A0001 /* J */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = J;
+			sourceTree = "<group>";
+		};
+		4A4A4A4A4A4A4A4A4A4A0002 /* J/Base */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MTMR/J/Base;
+			sourceTree = "<group>";
+		};
+		4A4A4A4A4A4A4A4A4A4A0003 /* J/Core/Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MTMR/J/Core/Shared;
+			sourceTree = "<group>";
+		};
+		4A4A4A4A4A4A4A4A4A4A0004 /* MTMRTests/J */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MTMRTests/J;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXGroup section */
 		DDC85C25A7EA7DE9BDF8BC27 /* Customizer */ = {
 			isa = PBXGroup;
@@ -339,6 +362,7 @@
 		B082B251205C7D8000BC04DC /* MTMR */ = {
 			isa = PBXGroup;
 			children = (
+				4A4A4A4A4A4A4A4A4A4A0001 /* J */,
 				DDC85C25A7EA7DE9BDF8BC27 /* Customizer */,
 				B0B88A07208CD12000A2C160 /* Widgets */,
 				B0B1743B207D6ED40004B740 /* CBridge */,
@@ -488,6 +512,9 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				4A4A4A4A4A4A4A4A4A4A0001 /* J */,
+			);
 			name = MTMR;
 			productName = MTMR;
 			productReference = B082B24F205C7D8000BC04DC /* MTMR.app */;
@@ -504,6 +531,11 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4A4A4A4A4A4A4A4A4A4A0002 /* J/Base */,
+				4A4A4A4A4A4A4A4A4A4A0003 /* J/Core/Shared */,
+				4A4A4A4A4A4A4A4A4A4A0004 /* MTMRTests/J */,
 			);
 			name = MTMRTests;
 			productName = MTMRTests;

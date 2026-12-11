@@ -7,6 +7,9 @@ cd "$(dirname "$0")"
 [ -f .j-local ] || { echo "missing .j-local (XCODE=..., TEAM=...)"; exit 1; }
 source .j-local
 export DEVELOPER_DIR="$XCODE/Contents/Developer"
+# upstream's build phase bumps CFBundleVersion in Info.plist on every build; keep the file as committed
+# (no noise in our diffs, no conflicts with upstream's own release bumps)
+trap 'git checkout -q -- MTMR/Info.plist' EXIT
 DD="${DERIVED:-$HOME/Library/Developer/Xcode/DerivedData/MTMR-J}"
 xcodebuild -scheme MTMR -configuration Release -derivedDataPath "$DD" -quiet \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development" DEVELOPMENT_TEAM="$TEAM" \

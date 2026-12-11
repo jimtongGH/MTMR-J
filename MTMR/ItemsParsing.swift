@@ -142,6 +142,8 @@ class SupportedTypesHolder {
     static let sharedInstance = SupportedTypesHolder()
 
     func lookup(by type: String, actions: [Action]) -> ParametersDecoder {
+        // MTMR-J: "j.*" types are MTMR-J widgets (see PATCHES.md)
+        if let plugin = JPlugins.decoder(for: type, actions: actions) { return plugin }
         return supportedTypes[type] ?? { decoder in (
             item: try ItemType(from: decoder),
             actions: actions,
@@ -198,6 +200,8 @@ enum ItemType: Decodable {
     case airpodsBattery(device: String)
     case swipe(direction: String, fingers: Int, minOffset: Float, sourceApple: SourceProtocol?, sourceBash: SourceProtocol?)
     case upnext(from: Double, to: Double, maxToShow: Int, autoResize: Bool)
+    // MTMR-J: a widget from MTMR/J, built by JPlugins (see PATCHES.md)
+    case plugin(type: String, config: JConfig)
 
     private enum CodingKeys: String, CodingKey {
         case type
